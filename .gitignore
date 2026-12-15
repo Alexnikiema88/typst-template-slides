@@ -1,0 +1,13 @@
+# Typst build output
+*.pdf
+*.png
+*.svg
+!assets/**
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
