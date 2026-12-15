@@ -1,93 +1,391 @@
-# typst-template-slides
+# Typst-Folienvorlage Hochschule Coburg
 
+Präsentationsvorlage für [Typst](https://typst.app) im Corporate Design der Hochschule Coburg – nachgebaut nach der offiziellen PowerPoint-Vorlage (`Praesentationsvorlage_Hochschule_Coburg_DE/ENG.potx`) und dem *HOW-TO Folienmaster*.
 
+- Alle Layouts der PowerPoint-Vorlage: Titel-, Kapitel-, Inhalts-, Zwischentitel- und Schlussfolie
+- Maße, Farben und Schriftgrößen 1:1 aus der Vorlage übernommen
+- Deutsch und Englisch (Logo, Schlussfolie, Silbentrennung)
+- Fußzeile mit Seitenzahl, Datum, Name und Titel
+- Einfache Befehle für Architektur- und Datenflussdiagramme, exportierbar für PowerPoint
 
-## Getting started
+---
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Inhalt
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+- [Schnellstart](#schnellstart)
+- [Projektstruktur](#projektstruktur)
+- [Folientypen](#folientypen)
+- [Texte, Listen, Bilder](#texte-listen-bilder)
+- [Diagramme](#diagramme)
+- [Diagramme für PowerPoint exportieren](#diagramme-für-powerpoint-exportieren)
+- [Präsentieren](#präsentieren)
+- [Design anpassen](#design-anpassen)
+- [Module im Überblick](#module-im-überblick)
 
-## Add your files
+---
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## Schnellstart
+
+**Voraussetzungen**
+
+- [Typst](https://github.com/typst/typst) (CLI) oder VS Code mit der Erweiterung **Tinymist**
+- Schrift **Roboto** (Light, Regular, Medium, Bold) installiert
+  Linux: `sudo apt install fonts-roboto`
+
+**Kompilieren**
+
+```bash
+typst watch main.typ      # erzeugt main.pdf und aktualisiert bei jedem Speichern
+typst compile main.typ    # einmalig
+```
+
+In VS Code: `main.typ` öffnen → `Strg+K`, dann `V` für die Live-Vorschau.
+
+**Minimale Präsentation** (`main.typ`)
+
+```typst
+#import "theme/lib.typ": *
+
+#show: hs-theme.with(
+  lang: "de",                    // "de" oder "en"
+  title: [Mein Vortrag],
+  short-title: [Kurztitel],      // optional, für die Fußzeile
+  subtitle: [Untertitel],        // optional, sonst steht der Name auf der Titelfolie
+  author: [Vorname Nachname],
+  date: datetime.today(),        // oder datetime(year: 2026, month: 1, day: 20), [Text], none
+)
+
+#title-slide()
+
+#content-slide(title: [Einleitung])[
+  - Erster Punkt
+  - Zweiter Punkt
+]
+
+#closing-slide()
+```
+
+---
+
+## Projektstruktur
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.hs-coburg.de/ale4769s/typst-template-slides.git
-git branch -M main
-git push -uf origin main
+typst-template-slides/
+├── main.typ                 ← deine Präsentation (nur Inhalt)
+├── theme/                   ← das Design
+│   ├── lib.typ              ← Einstiegspunkt: importiert alles + hs-theme()
+│   ├── colors.typ           ← Farbpalette und Farbrollen
+│   ├── fonts.typ            ← Schrift, Schnitte, Größen, Abstände
+│   ├── layout.typ           ← Folienformat und Positionen aller Elemente
+│   ├── assets.typ           ← Pfade zu Logos, Hintergründen, Bildern
+│   ├── components.typ       ← Bausteine: Titel, Logo, Signet, Fußzeile …
+│   ├── diagrams.typ         ← Diagramm-Befehle (component, database, flow …)
+│   └── slides/
+│       ├── title.typ        ← Titel- und Kapitelfolien
+│       ├── content.typ      ← Inhaltsfolien (1-/2-spaltig, Vergleich, leer)
+│       ├── section.typ      ← Zwischentitel
+│       └── closing.typ      ← Schlussfolie
+├── diagrams/                ← eigene Diagramme (je eine Datei)
+│   ├── architecture.typ
+│   └── dataflow.typ
+├── assets/                  ← Bilder
+│   ├── logos/               ← Logo DE/EN (weiß/rot, SVG+PNG), CO-Signet
+│   ├── backgrounds/         ← Verlauf (Vollbild, Streifen)
+│   └── images/              ← Fotos – eigene Bilder hier ablegen
+└── README.md
 ```
 
-## Integrate with your tools
+**Abhängigkeiten der Module** (nur in eine Richtung, keine Ringimporte):
 
-* [Set up project integrations](https://gitlab.hs-coburg.de/ale4769s/typst-template-slides/-/settings/integrations)
+```
+colors · fonts · layout · assets      ← Basismodule, importieren nichts
+            ↓
+        components                    ← Bausteine
+            ↓
+   slides/*  ·  diagrams              ← Folien und Diagramme
+            ↓
+          lib.typ                     ← sammelt alles
+            ↓
+          main.typ                    ← importiert nur lib.typ
+```
 
-## Collaborate with your team
+---
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+## Folientypen
 
-## Test and Deploy
+| Befehl | Layout in der PowerPoint-Vorlage |
+|---|---|
+| `title-slide()` | Titelfolie (Daten aus `hs-theme`) |
+| `chapter-slide(title:, subline:)` | Kapitelfolie: Verlauf, weißes Logo |
+| `chapter-image-slide(title:, subline:, photo:)` | Kapitelfolie mit Bild |
+| `content-slide(title:)[…]` | Titel und Inhalt / Nur Titel |
+| `two-column-slide(title:)[…][…]` | Zwei Inhalte |
+| `compare-slide(title:, left-heading:, right-heading:)[…][…]` | Vergleich |
+| `blank-slide[…]` | Leer (Fußbalken + Signet, freie Fläche) |
+| `section-slide(title:, subline:)` | Zwischentitel |
+| `closing-slide(message:, subline:, web:)` | Schlussfolie |
 
-Use the built-in continuous integration in GitLab.
+### Beispiele
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+```typst
+// Titelfolie – nimmt Titel, Untertitel/Name aus hs-theme
+#title-slide()
+#title-slide(photo: images.campus)          // Variante mit Foto
 
-***
+// Kapitel
+#chapter-slide(title: [Einleitung], subline: [Worum es geht])
+#chapter-image-slide(
+  title: [Labor],
+  subline: [Versuchsaufbau],
+  photo: "/assets/images/labor.jpg",        // eigenes Foto
+)
 
-# Editing this README
+// Inhalt
+#content-slide(title: [Ziele])[
+  Einleitender Text.
+  - Punkt 1
+    - Unterpunkt
+]
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+#two-column-slide(title: [Vorher / Nachher])[
+  Linke Spalte
+][
+  Rechte Spalte
+]
 
-## Suggestions for a good README
+#compare-slide(title: [Vergleich], left-heading: [Typst], right-heading: [PowerPoint])[
+  - textbasiert
+][
+  - grafisch
+]
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+#blank-slide[
+  #align(center + horizon, image("/assets/images/poster.png", height: 100%))
+]
 
-## Name
-Choose a self-explaining name for your project.
+// Zwischentitel
+#section-slide(title: [Methodik], subline: [Wie wir vorgegangen sind])
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+// Schluss – Standardtext: „Vielen Dank für Ihre Aufmerksamkeit“
+#closing-slide()
+#closing-slide(message: [Fragen?], subline: [Ich freue mich auf die Diskussion])
+#closing-slide(web: none)                   // ohne Web-Adresse
+```
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+**Hinweise**
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+- Titel werden automatisch in **VERSALIEN** gesetzt (CD-Vorgabe).
+- Zu langer Inhalt läuft automatisch auf einer weiteren Folie mit gleichem Titel weiter.
+- Bei der Schlussfolie gilt: Parameter weglassen → Standardtext der Sprache, eigener Inhalt → ersetzt ihn, `none` → ausgeblendet.
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+---
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+## Texte, Listen, Bilder
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+| Eingabe | Ergebnis |
+|---|---|
+| Normaler Text | Roboto Light, 20 pt, Grau |
+| `*wichtig*` | Hervorhebung (Roboto Regular) |
+| `#link("https://…")[Text]` | Link (Roboto Medium Italic) |
+| `- Punkt` | Aufzählung mit „•“, Ebenen 20 / 18 / 16 / 14 / 12 pt |
+| `+ Punkt` | nummerierte Liste |
+| `= Überschrift` | Zwischenüberschrift im Folieninhalt |
+| `\@` | @-Zeichen (z. B. in E-Mail-Adressen) |
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+**Bilder** unter `assets/images/` ablegen und mit Pfad ab `/` einbinden:
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+```typst
+#image("/assets/images/foto.jpg", width: 60%)
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+#figure(
+  image("/assets/images/foto.jpg", width: 60%),
+  caption: [Bildunterschrift],
+)
+```
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+Formate: PNG, JPG, GIF, SVG, PDF. Für Grafiken am besten SVG.
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+**Fußzeile während des Vortrags ändern:**
 
-## License
-For open source projects, say how it is licensed.
+```typst
+#footer-meta.update(m => (..m, short-title: [Kapitel 2]))
+```
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+---
+
+## Diagramme
+
+Mit `theme/diagrams.typ` (basiert auf dem Paket [fletcher](https://typst.app/universe/package/fletcher), wird automatisch geladen):
+
+```typst
+#hs-diagram(
+  actor((0, 1), [Nutzer], name: <user>),
+  group((<web>, <api>), [Backend], at: (1, 0.45)),
+  component((1, 1), [Web-App], name: <web>),
+  service((2, 1), [REST-API], name: <api>),
+  database((3, 1), [Datenbank], name: <db>),
+
+  flow(<user>, <web>, [HTTPS]),
+  flow(<web>, <api>, [JSON]),
+  flow(<api>, <db>, [SQL]),
+)
+```
+
+- **Position** `(Spalte, Zeile)`: `(0, 0)` oben links, Halbschritte wie `(1.5, 0)` erlaubt
+- **Name** `name: <xyz>`: damit können Pfeile auf das Element zeigen
+
+### Elemente
+
+| Befehl | Aussehen | Verwendung |
+|---|---|---|
+| `component(pos, [Text])` | heller Kasten | Modul, Anwendung |
+| `service(pos, [Text])` | weiße Pille, roter Rand | API, Dienst, Prozess |
+| `database(pos, [Text])` | Zylinder | Datenbank, Speicher |
+| `actor(pos, [Text])` | roter Kreis | Nutzer, Client |
+| `external(pos, [Text])` | gestrichelter Kasten | Fremdsystem |
+| `decision(pos, [Text])` | orange Raute | Entscheidung im Ablauf |
+| `group(mitglieder, [Text], at: pos)` | gepunkteter Rahmen | Bereich, z. B. „Backend“ |
+
+### Pfeile
+
+| Befehl | Bedeutung |
+|---|---|
+| `flow(a, b, [Text])` | Aufruf / Datenfluss |
+| `async-flow(a, b, [Text])` | asynchron (gestrichelt) |
+| `both-ways(a, b, [Text])` | beide Richtungen |
+| `link-line(a, b, [Text])` | Verbindung ohne Richtung |
+
+Die Beschriftung ist optional. Weitere Optionen: `bend: 20deg` (Bogen), `side: right` (Beschriftung auf der anderen Seite).
+`hs-diagram(spacing: (3cm, 2cm), text-size: 16pt, …)` ändert Abstand und Schriftgröße.
+
+### Eigenes Diagramm anlegen
+
+1. `diagrams/architecture.typ` kopieren, z. B. nach `diagrams/mein-diagramm.typ`
+2. Inhalt und den Namen nach `#let` anpassen
+3. In `main.typ` einbinden:
+
+```typst
+#import "diagrams/mein-diagramm.typ": mein-diagramm
+
+#content-slide(title: [Architektur])[
+  #align(center + horizon, mein-diagramm)
+]
+```
+
+Für freie Zeichnungen und Diagramme mit Achsen eignet sich außerdem [CeTZ](https://typst.app/universe/package/cetz) (`#import "@preview/cetz:0.4.2"`).
+
+---
+
+## Diagramme für PowerPoint exportieren
+
+Jede Datei in `diagrams/` lässt sich einzeln als Bild exportieren (transparenter Hintergrund). Im Projektordner:
+
+```bash
+# SVG – bleibt in jeder Größe scharf (empfohlen)
+typst compile --root . diagrams/architecture.typ architecture.svg
+
+# PNG – für ältere PowerPoint-Versionen, 300 dpi
+typst compile --root . --ppi 300 diagrams/architecture.typ architecture.png
+```
+
+`--root .` ist nötig, weil die Diagrammdateien auf `../theme` und `/assets` zugreifen.
+Exportierte `.svg`/`.png`-Dateien außerhalb von `assets/` werden von Git ignoriert.
+
+In PowerPoint: **Einfügen → Bilder → Dieses Gerät** → SVG auswählen.
+Rechtsklick → **In Form konvertieren** zerlegt das SVG in bearbeitbare Formen (Texte werden dabei zu Formen).
+
+---
+
+## Präsentieren
+
+Typst erzeugt ein PDF – präsentiert wird im PDF-Betrachter:
+
+| Programm | Präsentationsmodus |
+|---|---|
+| Papers / Evince (Linux) | `F5`, beenden mit `Esc` |
+| Firefox | Menü `»` → Präsentationsmodus |
+| Adobe Reader | `Strg+L` |
+| [pdfpc](https://pdfpc.github.io) | `pdfpc main.pdf` – Referentenansicht mit nächster Folie und Timer |
+
+Tasten: `→` / Leertaste weiter, `←` zurück, `B` schwarzer Bildschirm.
+
+---
+
+## Design anpassen
+
+Alle Designwerte stehen an genau einer Stelle:
+
+| Was | Wo |
+|---|---|
+| Farben | `theme/colors.typ` – `palette` (Hausfarben), `colors` (Rollen wie `text`, `accent`, `footer`) |
+| Schriftgrößen, Abstände | `theme/fonts.typ` – `font-size`, `font-spacing` |
+| Positionen und Maße | `theme/layout.typ` – `slide`, `geometry.<layout>.<element>` |
+| Logos und Bilder | `theme/assets.typ` – `logos`, `signet`, `backgrounds`, `images` |
+| Standardtexte der Schlussfolie | `theme/slides/closing.typ` – `closing-texts` |
+
+Farben im eigenen Inhalt verwenden:
+
+```typst
+#text(fill: palette.red)[rot]
+#rect(fill: palette.orange.lighten(50%))
+```
+
+| Name | Farbe | Typ |
+|---|---|---|
+| `palette.red` | `#FF251B` | Primär |
+| `palette.orange` | `#FF6900` | Primär |
+| `palette.gray` | `#6F6259` | Primär (Textfarbe) |
+| `palette.purple` | `#500778` | Sekundär |
+| `palette.sand` | `#A79F88` | Sekundär |
+| `palette.navy` | `#001F60` | Tertiär |
+| `palette.yellow` | `#ECE83A` | Tertiär |
+
+> Wichtig: Die Folie hat das Originalformat **33,867 × 19,05 cm**. Nicht auf `presentation-16-9` umstellen – sonst passen die Schriftgrößen der Vorlage nicht mehr.
+
+---
+
+## Module im Überblick
+
+### `lib.typ`
+
+| | |
+|---|---|
+| `hs-theme(lang:, title:, short-title:, subtitle:, author:, date:)` | Setup: Format, Schrift, Listen, Links, Metadaten |
+
+### `components.typ` – Bausteine für eigene Layouts
+
+| Funktion | Zweck |
+|---|---|
+| `place-at(box, body, alignment:)` | Inhalt in eine Box aus `layout.typ` setzen |
+| `full-bleed(path)` | Bild als Folienhintergrund |
+| `image-at(box, path)` | Bild füllt eine Box (zugeschnitten) |
+| `title-text(body, size:, fill:)` | Titelstil (Bold, Versalien) |
+| `subline-text(body, fill:)` | Sublinestil (Light, 24 pt) |
+| `logo-mark(box, variant:)` | Logo `"white"` / `"red"` in Sprache aus `hs-theme` |
+| `signet-mark(group)` | CO-Signet mit weißer Fläche |
+| `footer-bar()` | heller Fußbalken |
+| `slide-footer(date:, fill:, info:)` | Seitenzahl, Datum, Name/Titel |
+| `footer-meta` | State mit `author`, `title`, `short-title`, `subtitle`, `date` |
+| `hs-config` | State mit `lang` |
+| `margin-from(box)` | Seitenränder aus einer Box berechnen |
+
+### Eigenes Folienlayout bauen
+
+```typst
+#let my-slide(title: none, body) = page(
+  margin: margin-from(geometry.content.body),
+  background: { footer-bar(); signet-mark(geometry.content) },
+  foreground: {
+    place-at(geometry.content.title, alignment: left + horizon, title-text(title))
+    slide-footer()
+  },
+  body,
+)
+```
+
+---
+
+## Quellen
+
+- PowerPoint-Vorlagen der Hochschule Coburg (DE/EN), Stand 2022
+- *HOW-TO Folienmaster HS Coburg* (14.10.2022) – Farben, Schrift, Layouts
