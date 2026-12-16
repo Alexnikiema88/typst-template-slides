@@ -36,8 +36,15 @@
 //   #closing-slide(
 //     message: [Fragen?],
 //     subline: [Ich freue mich auf die Diskussion],
-//     contact: [Max Mustermann \ max.mustermann\@hs-coburg.de],
+//     web: none,
 //   )
+//
+//   message: large text in title style (default: "Vielen Dank …")
+//   subline: smaller text below the message (default: none)
+//   web:     web address, shown as a link (default: "hs-coburg.de")
+//   name, contact: currently WITHOUT effect – the university name and
+//            phone/e-mail block is commented out at the bottom of this
+//            function. The parameters are kept so it can be re-enabled.
 #let closing-slide(
   message: auto,
   subline: auto,

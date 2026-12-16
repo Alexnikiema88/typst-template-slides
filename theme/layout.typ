@@ -94,10 +94,13 @@
   ),
 
   // --- Closing slide ("Schlussfolie") -------------------------------
-  // Background: full-screen gradient, small white logo + address block.
+  // Positions of the template: small white logo + address block on the
+  // right. Note: closing.typ currently centers logo, message and web
+  // address on the slide and only uses `logo.width` from here.
+  // The other boxes are kept for re-enabling the original layout.
   closing: (
-    // Own addition (not in the template): free text on the left half,
-    // e.g. "Vielen Dank für Ihre Aufmerksamkeit". Top aligned with the logo.
+    // Own addition (currently unused): area on the left half for a
+    // message such as "Vielen Dank für Ihre Aufmerksamkeit".
     message: (x: 1.5cm,   y: 7cm,     width: 14.5cm,  height: 7.15cm),
     logo:    (x: 17.82cm, y: 7cm,     width: 5.51cm,  height: 1.33cm),
     title:   (x: 17.63cm, y: 9.11cm,  width: 13.67cm, height: 1.33cm),
