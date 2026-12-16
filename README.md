@@ -13,6 +13,7 @@ Präsentationsvorlage für [Typst](https://typst.app) im Corporate Design der Ho
 ## Inhalt
 
 - [Schnellstart](#schnellstart)
+- [Installation](#installation)
 - [Projektstruktur](#projektstruktur)
 - [Folientypen](#folientypen)
 - [Texte, Listen, Bilder](#texte-listen-bilder)
@@ -26,20 +27,17 @@ Präsentationsvorlage für [Typst](https://typst.app) im Corporate Design der Ho
 
 ## Schnellstart
 
-**Voraussetzungen**
+**Voraussetzungen:** VS Code mit der Erweiterung Tinymist und die Schrift Roboto – siehe [Installation](#installation).
 
-- [Typst](https://github.com/typst/typst) (CLI) oder VS Code mit der Erweiterung **Tinymist**
-- Schrift **Roboto** (Light, Regular, Medium, Bold) installiert
-  Linux: `sudo apt install fonts-roboto`
+**In VS Code arbeiten**
 
-**Kompilieren**
+1. **Datei → Ordner öffnen…** → den Projektordner `typst-template-slides` öffnen (den ganzen Ordner, nicht nur `main.typ`)
+2. `main.typ` öffnen
+3. **Live-Vorschau:** `Strg+K`, dann `V` (macOS: `Cmd+K`, dann `V`) – aktualisiert sich beim Tippen
+4. **PDF erzeugen:** `Strg+Shift+P` (macOS: `Cmd+Shift+P`) → **„Typst: Export the Opened File as PDF“**
+   → `main.pdf` liegt im Projektordner
 
-```bash
-typst watch main.typ      # erzeugt main.pdf und aktualisiert bei jedem Speichern
-typst compile main.typ    # einmalig
-```
-
-In VS Code: `main.typ` öffnen → `Strg+K`, dann `V` für die Live-Vorschau.
+PDF automatisch bei jedem Speichern: Einstellungen (`Strg+,`) → nach `tinymist.exportPdf` suchen → **onSave**.
 
 **Minimale Präsentation** (`main.typ`)
 
@@ -63,6 +61,59 @@ In VS Code: `main.typ` öffnen → `Strg+K`, dann `V` für die Live-Vorschau.
 ]
 
 #closing-slide()
+```
+
+---
+
+## Installation
+
+Benötigt werden nur **VS Code**, die Erweiterung **Tinymist** und die Schrift **Roboto**.
+Tinymist bringt den Typst-Compiler schon mit. Die Diagramm-Pakete (fletcher, CeTZ) lädt Typst beim ersten Öffnen automatisch herunter (Internetverbindung nötig).
+
+### 1. VS Code
+
+| System | Installation |
+|---|---|
+| Windows | [code.visualstudio.com](https://code.visualstudio.com) herunterladen – oder in PowerShell: `winget install --id Microsoft.VisualStudioCode` |
+| macOS | [code.visualstudio.com](https://code.visualstudio.com) herunterladen – oder: `brew install --cask visual-studio-code` |
+| Linux (Ubuntu/Debian) | `sudo snap install code --classic` – oder `.deb` von [code.visualstudio.com](https://code.visualstudio.com) |
+
+### 2. Erweiterung Tinymist
+
+Gleich auf allen Systemen:
+
+1. In VS Code links auf **Erweiterungen** klicken (`Strg+Shift+X`, macOS: `Cmd+Shift+X`)
+2. Nach **Tinymist Typst** suchen → **Installieren**
+
+Oder im Terminal: `code --install-extension myriad-dreamin.tinymist`
+
+### 3. Schrift Roboto
+
+Benötigt werden die Schnitte Light, Regular, Medium und Bold.
+
+| System | Installation |
+|---|---|
+| Windows | Roboto von [Google Fonts](https://fonts.google.com/specimen/Roboto) herunterladen, ZIP entpacken, alle `.ttf`-Dateien markieren → Rechtsklick → **Für alle Benutzer installieren** |
+| macOS | Roboto von [Google Fonts](https://fonts.google.com/specimen/Roboto) herunterladen, `.ttf`-Dateien doppelklicken → **Installieren** (Schriftsammlung) – oder: `brew install --cask font-roboto` |
+| Linux (Ubuntu/Debian) | `sudo apt install fonts-roboto` |
+| Linux (Fedora) | `sudo dnf install google-roboto-fonts` |
+
+Nach der Installation VS Code neu starten.
+Wird Roboto nicht gefunden, erscheint in VS Code unter **Probleme** (`Strg+Shift+M`) die Warnung `unknown font family: roboto` und die Vorschau zeigt eine Ersatzschrift.
+
+### Optional: Typst für die Kommandozeile
+
+Nur nötig, wenn du ohne VS Code im Terminal kompilieren willst:
+
+| System | Befehl |
+|---|---|
+| Windows | `winget install --id Typst.Typst` |
+| macOS | `brew install typst` |
+| Linux (Ubuntu/Debian) | `sudo snap install typst` |
+
+```bash
+typst watch main.typ      # erzeugt main.pdf und aktualisiert bei jedem Speichern
+typst compile main.typ    # einmalig
 ```
 
 ---
@@ -278,18 +329,22 @@ Für freie Zeichnungen und Diagramme mit Achsen eignet sich außerdem [CeTZ](htt
 
 ## Diagramme für PowerPoint exportieren
 
-Jede Datei in `diagrams/` lässt sich einzeln als Bild exportieren (transparenter Hintergrund). Im Projektordner:
+Jede Datei in `diagrams/` lässt sich einzeln als Bild exportieren (transparenter Hintergrund).
+
+**In VS Code:**
+
+1. Die Diagrammdatei öffnen, z. B. `diagrams/architecture.typ`
+2. `Strg+Shift+P` (macOS: `Cmd+Shift+P`) → **„Typst: Export the Opened File as Specified Format“**
+3. **SVG** wählen (bleibt in jeder Größe scharf) – oder **PNG** für ältere PowerPoint-Versionen
+
+Die Datei landet neben der Diagrammdatei, z. B. `diagrams/architecture.svg`.
+
+**Im Terminal** (nur mit der optionalen Typst-CLI):
 
 ```bash
-# SVG – bleibt in jeder Größe scharf (empfohlen)
 typst compile --root . diagrams/architecture.typ architecture.svg
-
-# PNG – für ältere PowerPoint-Versionen, 300 dpi
 typst compile --root . --ppi 300 diagrams/architecture.typ architecture.png
 ```
-
-`--root .` ist nötig, weil die Diagrammdateien auf `../theme` und `/assets` zugreifen.
-Exportierte `.svg`/`.png`-Dateien außerhalb von `assets/` werden von Git ignoriert.
 
 In PowerPoint: **Einfügen → Bilder → Dieses Gerät** → SVG auswählen.
 Rechtsklick → **In Form konvertieren** zerlegt das SVG in bearbeitbare Formen (Texte werden dabei zu Formen).
@@ -298,14 +353,20 @@ Rechtsklick → **In Form konvertieren** zerlegt das SVG in bearbeitbare Formen 
 
 ## Präsentieren
 
-Typst erzeugt ein PDF – präsentiert wird im PDF-Betrachter:
+**Direkt aus VS Code:** `Strg+Shift+P` → **„Typst Preview: Preview Opened File in Slide Mode“** – zeigt die Vorschau Folie für Folie, mit den Pfeiltasten weiterschalten.
+
+**Mit dem PDF** im PDF-Betrachter:
 
 | Programm | Präsentationsmodus |
 |---|---|
 | Papers / Evince (Linux) | `F5`, beenden mit `Esc` |
-| Firefox | Menü `»` → Präsentationsmodus |
-| Adobe Reader | `Strg+L` |
-| [pdfpc](https://pdfpc.github.io) | `pdfpc main.pdf` – Referentenansicht mit nächster Folie und Timer |
+| Vorschau (macOS) | Darstellung → Diashow (`Cmd+Shift+F`) |
+| [SumatraPDF](https://www.sumatrapdfreader.org) (Windows) | `F5` |
+| Adobe Acrobat Reader (Windows/macOS) | `Strg+L` / `Cmd+L` |
+| Firefox (alle Systeme) | PDF öffnen → Menü `»` → Präsentationsmodus |
+| [pdfpc](https://pdfpc.github.io) (Linux/macOS) | `pdfpc main.pdf` – Referentenansicht mit nächster Folie und Timer |
+
+**pdfpc installieren:** Linux `sudo apt install pdfpc`, macOS `brew install pdfpc`. Für Windows gibt es keine offizielle Version – dort bietet z. B. Adobe Reader im Vollbild oder SumatraPDF den Präsentationsmodus.
 
 Tasten: `→` / Leertaste weiter, `←` zurück, `B` schwarzer Bildschirm.
 
