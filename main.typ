@@ -66,7 +66,7 @@
 #chapter-image-slide(
   title: [Titel mit Bild],
   subline: [Text hinzufügen],
-  photo: images.campus,            // or your own: "/assets/images/…"
+  photo: images.campus,            // or your own: path("assets/images/…")
 )
 
 #content-slide(title: [Nur Titel])[]

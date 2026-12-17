@@ -32,8 +32,9 @@
 )
 
 // --- Chapter slide with image: photo on top, gradient strip below -----
-//   #chapter-image-slide(title: [Campus], photo: "/assets/images/…")
-// photo: path to your own image (starting with "/"), default: campus
+//   #chapter-image-slide(title: [Campus], photo: path("assets/images/…"))
+// photo: path(...) to your own image, relative to the file that calls
+// this function (e.g. main.typ); default: campus
 #let chapter-image-slide(title: none, subline: none, photo: images.campus) = page(
   margin: 0pt,
   {

@@ -188,7 +188,7 @@ colors · fonts · layout · assets      ← Basismodule, importieren nichts
 #chapter-image-slide(
   title: [Labor],
   subline: [Versuchsaufbau],
-  photo: "/assets/images/labor.jpg",        // eigenes Foto
+  photo: path("assets/images/labor.jpg"),  // eigenes Foto
 )
 
 // Inhalt
@@ -211,7 +211,7 @@ colors · fonts · layout · assets      ← Basismodule, importieren nichts
 ]
 
 #blank-slide[
-  #align(center + horizon, image("/assets/images/poster.png", height: 100%))
+  #align(center + horizon, image("assets/images/poster.png", height: 100%))
 ]
 
 // Zwischentitel
@@ -243,13 +243,13 @@ colors · fonts · layout · assets      ← Basismodule, importieren nichts
 | `= Überschrift` | Zwischenüberschrift im Folieninhalt |
 | `\@` | @-Zeichen (z. B. in E-Mail-Adressen) |
 
-**Bilder** unter `assets/images/` ablegen und mit Pfad ab `/` einbinden:
+**Bilder** unter `assets/images/` ablegen und mit relativem Pfad (ab `main.typ`) einbinden:
 
 ```typst
-#image("/assets/images/foto.jpg", width: 60%)
+#image("assets/images/foto.jpg", width: 60%)
 
 #figure(
-  image("/assets/images/foto.jpg", width: 60%),
+  image("assets/images/foto.jpg", width: 60%),
   caption: [Bildunterschrift],
 )
 ```
